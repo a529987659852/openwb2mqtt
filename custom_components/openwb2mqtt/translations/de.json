@@ -2,12 +2,14 @@
     "config": {
         "abort": {
             "already_configured": "Diese Integration ist schon konfiguriert. Geben Sie ein anderes MQTT-Wurzeltopic/Präfix ein, wählen Sie einen anderen Gerätetyp aus oder geben Sie eine andere Geräte-ID ein.",
-            "controller_already_configured": "Diese Wallbox wurde schon konfiguriert. Geben Sie ein anderes MQTT-Wurzeltopic/Präfix ein.",
-            "batterie_already_configured": "Diese Batterie wurde schon konfiguriert. Geben Sie ein anderes MQTT-Wurzeltopic/Präfix oder eine andere Geräte-ID ein.",
-            "counter_already_configured": "Dieser Zähler wurde schon konfiguriert. Geben Sie ein anderes MQTT-Wurzeltopic/Präfix oder eine andere Geräte-ID ein.",
-            "pv_already_configured": "Diese PV-Anlage wurde schon konfiguriert. Geben Sie ein anderes MQTT-Wurzeltopic/Präfix oder eine andere Geräte-ID ein.",
-            "vehicle_already_configured": "Dieses Fahrzeug wurde schon konfiguriert. Geben Sie ein anderes MQTT-Wurzeltopic/Präfix oder eine andere Geräte-ID ein.",
-            "chargepoint_already_configured": "Dieser Ladepunkt wurde schon konfiguriert. Geben Sie ein anderes MQTT-Wurzeltopic/Präfix oder eine andere Geräte-ID ein."
+            "mqtt_not_configured": "Die MQTT-Integration ist nicht eingerichtet. Richten Sie zuerst die MQTT-Integration ein oder verwenden Sie die HTTP-API.",
+            "reconfigure_successful": "Die Verbindung wurde geändert und die Integration neu geladen.",
+            "reconfigure_not_supported_mqtt": "Bei MQTT gibt es nichts neu zu konfigurieren: Die Verbindung zum Broker verwaltet die MQTT-Integration von Home Assistant. MQTT-Wurzeltopic, Gerätetyp und Geräte-ID bestimmen die IDs aller Entitäten – um sie zu ändern, legen Sie bitte einen neuen Eintrag an."
+        },
+        "error": {
+            "invalid_vehicle_list": "Die Fahrzeugliste ist ungültig. Verwenden Sie das Format ID=Name, getrennt durch Kommas, und verwenden Sie jede ID und jeden Namen nur einmal.",
+            "cannot_connect": "Keine Verbindung zur openWB möglich. Prüfen Sie die API URL und den API Token.",
+            "unknown_device_id": "Die openWB kennt kein Gerät dieses Typs mit dieser Geräte-ID. Prüfen Sie die Geräte-ID auf dem Status-Tab Ihrer openWB."
         },
         "step": {
             "user": {
@@ -22,10 +24,15 @@
                     "api_prefix": "API Präfix",
                     "api_url": "API URL",
                     "api_token": "API Token",
+                    "verify_ssl": "SSL-Zertifikat prüfen",
                     "DEVICETYPE": "Gerätetyp",
                     "DEVICEID": "Geräte-ID in openWB (-> Status-Tab)"
                 },
-                "description": "Geben Sie einen Präfix ein, der die openWB eindeutig identifiziert.\n*Wenn Sie von MQTT zur API-Schnittstelle migrieren, geben Sie hier das MQTT-Wurzeltopic ein und die Integration erzeugt die Sensoren etc. mit den gleichen IDs.*\n\nPassen Sie die IP-Adresse an und wählen Sie den Gerätetyp aus.\nBei den  Gerätetypen Zähler, Ladepunkt, Photovoltaikanlage und Batterie ist zusätzlich die Geräte-ID erforderlich. Diese finden Sie auf dem Status-Tab Ihrer openWB.",
+                "data_description": {
+                    "api_token": "Optional. Nur erforderlich, wenn die simpleAPI Ihrer openWB mit einem Token geschützt ist.",
+                    "verify_ssl": "Nur bei HTTPS mit selbst signiertem Zertifikat ausschalten (z. B. openWB mit Benutzerverwaltung)."
+                },
+                "description": "Geben Sie einen Präfix ein, der die openWB eindeutig identifiziert.\n*Wenn Sie von MQTT zur API-Schnittstelle migrieren, geben Sie hier das MQTT-Wurzeltopic ein und die Integration erzeugt die Sensoren etc. mit den gleichen IDs.*\n\nPassen Sie die IP-Adresse an und wählen Sie den Gerätetyp aus.\nBei den  Gerätetypen Zähler, Ladepunkt, Photovoltaikanlage, Batterie und Verbraucher ist zusätzlich die Geräte-ID erforderlich. Diese finden Sie auf dem Status-Tab Ihrer openWB.",
                 "title": "API-Einstellungen für openWB"
             },
             "details_mqtt": {
@@ -34,7 +41,7 @@
                     "DEVICETYPE": "Gerätetyp",
                     "DEVICEID": "Geräte-ID in openWB (-> Status-Tab)"
                 },
-                "description": "Geben Sie ein MQTT-Wurzelptopic ein, unter dem die openWB auf Ihrem MQTT-Server erreichbar ist und wählen Sie den Gerätetyp aus. \nBei den  Gerätetypen Zähler, Ladepunkt, Photovoltaikanlage und Batterie ist zusätzlich die Geräte-ID erforderlich. Diese finden Sie auf dem Status-Tab Ihrer openWB.\nBeim Gerätetyp Wallbox tragen Sie die Geräte-ID 0 ein.",
+                "description": "Die Integration verwendet die simpleAPI der openWB (openWB Version 2.1.9 oder neuer). Bridgen Sie das Topic openWB/simpleAPI/# von der openWB zu Ihrem MQTT-Server (in) und das Topic openWB/simpleAPI/set/# von Ihrem MQTT-Server zur openWB (out).\n\nGeben Sie ein MQTT-Wurzeltopic ein, unter dem die openWB auf Ihrem MQTT-Server erreichbar ist und wählen Sie den Gerätetyp aus.\nBei den Gerätetypen Zähler, Ladepunkt, Photovoltaikanlage, Batterie und Verbraucher ist zusätzlich die Geräte-ID erforderlich. Diese finden Sie auf dem Status-Tab Ihrer openWB.",
                 "title": "MQTT-Einstellungen für openWB"
             },
             "chargepoint": {
@@ -44,12 +51,29 @@
                 },
                 "description": "Geben Sie die max. Ladeleistung Ihrer Wallbox (Pflichtfeld) und die Liste der Fahrzeuge (optional) als kommagetrennte Liste ein.\nGeben Sie die Fahrzeugliste im folgenden Format ein:\n\n\tFahrzeug-ID=Fahrzeugname,Fahrzeug-ID=Fahrzeugname\n\nAchten Sie darauf, dass die Fahrzeugnamen *exakt* den in der openWB angegebenen Werten entsprechen. Nur dann werden die vorhandenen Fahrzeuge korrekt in der Fahrzeugauswahlliste dargestellt.\nDie Fahrzeug-ID finden Sie auf dem Status-Tab der openWB.",
                 "title": "Ladepunkteinstellungen"
+            },
+            "reconfigure": {
+                "data": {
+                    "api_url": "API URL",
+                    "api_token": "API Token",
+                    "verify_ssl": "SSL-Zertifikat prüfen"
+                },
+                "data_description": {
+                    "api_url": "Vollständige URL der simpleAPI, z. B. {example_url}",
+                    "api_token": "Optional. Leer lassen, wenn die simpleAPI nicht mit einem Token geschützt ist.",
+                    "verify_ssl": "Nur bei HTTPS mit selbst signiertem Zertifikat ausschalten (z. B. openWB mit Benutzerverwaltung)."
+                },
+                "description": "Passen Sie die Verbindung für **{entry_title}** an, z. B. nach einem Wechsel der IP-Adresse.\nAPI-Präfix, Gerätetyp und Geräte-ID können nicht geändert werden, da sie die IDs aller Entitäten bestimmen.",
+                "title": "API-Verbindung ändern"
             }
         }
     },
     "options": {
         "abort": {
             "no_conf_options_supported": "Dieser Gerätetyp unterstützt keine Optionen."
+        },
+        "error": {
+            "invalid_vehicle_list": "Die Fahrzeugliste ist ungültig. Verwenden Sie das Format ID=Name, getrennt durch Kommas, und verwenden Sie jede ID und jeden Namen nur einmal."
         },
         "step": {
             "init": {
@@ -65,12 +89,11 @@
     "selector": {
         "config_selector_devicetype": {
             "options": {
-                "controller": "Wallbox",
                 "counter": "Zähler",
                 "chargepoint": "Ladepunkt",
                 "pv": "Photovoltaikanlage",
                 "bat": "Batterie",
-                "vehicle": "Fahrzeug"
+                "consumer": "Verbraucher"
             }
         }
     },
@@ -82,11 +105,11 @@
                     "Stop": "Stop",
                     "Scheduled Charging": "Zielladen",
                     "Time Charging": "Zeitladen",
-                       "Instant Charging": "Sofortladen",
-                    "PV Charging": "PV-Laden"
+                    "Instant Charging": "Sofortladen",
+                    "PV Charging": "PV-Laden",
+                    "ECO Charging": "Eco"
                 }
             }
-
         },
         "select": {
             "selector_chargepoint_chargemode": {
@@ -95,34 +118,50 @@
                     "Target Charging": "Zielladen",
                     "PV Charging": "PV-Laden",
                     "Stop": "Stop",
-                    "Standby": "Standby",
                     "ECO Charging": "Eco"
-                }
-            },
-            "selector_connected_vehicle": {
-                "state": {
-                    "Vehicle 0" : "Fahrzeug 0",
-                    "Vehicle 1" : "Fahrzeug 1",
-                    "Vehicle 2" : "Fahrzeug 2",
-                    "Vehicle 3" : "Fahrzeug 3",
-                    "Vehicle 4" : "Fahrzeug 4",
-                    "Vehicle 5" : "Fahrzeug 5",
-                    "Vehicle 6" : "Fahrzeug 6",
-                    "Vehicle 7" : "Fahrzeug 7",
-                    "Vehicle 8" : "Fahrzeug 8",
-                    "Vehicle 9" : "Fahrzeug 9",
-                    "Vehicle 10" : "Fahrzeug 10"
                 }
             }
         },
-		"lock": {
+        "lock": {
             "manual_lock": {
-				"name": "Manuelle Sperre",
+                "name": "Manuelle Sperre",
                 "state": {
                     "locked": "Gesperrt",
                     "unlocked": "Entsperrt"
                 }
             }
-		}
+        }
+    },
+    "exceptions": {
+        "update_failed": {
+            "message": "Fehler bei der Kommunikation mit der openWB: {error}"
+        },
+        "no_data": {
+            "message": "Die Antwort der openWB enthält keine Daten für {key}."
+        },
+        "command_failed": {
+            "message": "Der Befehl {command} konnte nicht an die openWB gesendet werden: {error}"
+        },
+        "command_rejected": {
+            "message": "Die openWB hat den Befehl {command} abgelehnt."
+        },
+        "not_available_http": {
+            "message": "Diese Funktion ist über die HTTP-API nicht verfügbar."
+        },
+        "not_available_mqtt": {
+            "message": "Diese Funktion ist über MQTT nicht verfügbar."
+        },
+        "mqtt_not_ready": {
+            "message": "Die MQTT-Integration ist noch nicht bereit."
+        },
+        "option_not_settable": {
+            "message": "Diese Option kann nicht gesetzt werden."
+        }
+    },
+    "issues": {
+        "unsupported_device_type": {
+            "title": "Gerätetyp {device_type} wird nicht mehr unterstützt",
+            "description": "Der Eintrag \"{title}\" verwendet den Gerätetyp {device_type}. Dieser Gerätetyp wird von der Integration nicht mehr unterstützt. Für diesen Eintrag werden keine Entitäten mehr erzeugt.\n\nBitte löschen Sie den Eintrag \"{title}\". Summen (zum Beispiel die Gesamtleistung aller Ladepunkte) können Sie mit Home-Assistant-Helfern bilden, etwa mit dem Helfer \"Sensorgruppe\" oder einem Template-Sensor."
+        }
     }
 }

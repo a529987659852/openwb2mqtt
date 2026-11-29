@@ -1,0 +1,143 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "This integration is already configured. Enter a different MQTT root topic/prefix, select a different device type or enter a different device ID.",
+            "mqtt_not_configured": "The MQTT integration is not set up. Set up the MQTT integration first or use the HTTP API.",
+            "reconfigure_successful": "The connection was changed and the integration was reloaded.",
+            "reconfigure_not_supported_mqtt": "There is nothing to reconfigure for MQTT: the connection to the broker is managed by the MQTT integration of Home Assistant. MQTT root topic, device type and device ID define the IDs of all entities – to change them, please create a new entry."
+        },
+        "error": {
+            "invalid_vehicle_list": "The vehicle list is invalid. Use the format ID=name, separated by commas, and use every ID and every name only once.",
+            "cannot_connect": "Cannot connect to the openWB. Check the API URL and the API token.",
+            "unknown_device_id": "The openWB does not know a device of this type with this device ID. Check the device ID on the status tab of your openWB."
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "communication_method": "Interface"
+                },
+                "description": "Select the communication interface.",
+                "title": "openWB (version 2)"
+            },
+            "details_api": {
+                "data": {
+                    "api_prefix": "API prefix",
+                    "api_url": "API URL",
+                    "api_token": "API token",
+                    "verify_ssl": "Verify SSL certificate",
+                    "DEVICETYPE": "Device type",
+                    "DEVICEID": "Device ID in openWB (-> status tab)"
+                },
+                "data_description": {
+                    "api_token": "Optional. Only required if the simpleAPI of your openWB is protected with a token.",
+                    "verify_ssl": "Only turn off for HTTPS with a self-signed certificate (e.g. openWB with user management)."
+                },
+                "description": "Enter a prefix that uniquely identifies the openWB.\n*If you migrate from MQTT to the API interface, enter the MQTT root topic here and the integration creates the sensors etc. with the same IDs.*\n\nAdjust the IP address and select the device type.\nFor the device types counter, chargepoint, PV system, battery and consumer, the device ID is also required. You can find it on the status tab of your openWB.",
+                "title": "API settings for openWB"
+            },
+            "details_mqtt": {
+                "data": {
+                    "mqttroot": "MQTT root topic",
+                    "DEVICETYPE": "Device type",
+                    "DEVICEID": "Device ID in openWB (-> status tab)"
+                },
+                "description": "The integration uses the simpleAPI of the openWB (openWB version 2.1.9 or newer). Bridge the topic openWB/simpleAPI/# from the openWB to your MQTT server (in) and the topic openWB/simpleAPI/set/# from your MQTT server to the openWB (out).\n\nEnter the MQTT root topic under which the openWB can be reached on your MQTT server and select the device type.\nFor the device types counter, chargepoint, PV system, battery and consumer, the device ID is also required. You can find it on the status tab of your openWB.",
+                "title": "MQTT settings for openWB"
+            },
+            "chargepoint": {
+                "data": {
+                    "wallbox_power": "Max. charging power",
+                    "vehicles": "Vehicle list (ID=vehicle name, comma-separated)"
+                },
+                "description": "Enter the max. charging power of your wallbox (required) and the list of vehicles (optional) as a comma-separated list.\nEnter the vehicle list in the following format:\n\n\tvehicle ID=vehicle name,vehicle ID=vehicle name\n\nMake sure that the vehicle names match the values configured in the openWB *exactly*. Only then are the vehicles shown correctly in the vehicle selection list.\nYou can find the vehicle ID on the status tab of the openWB.",
+                "title": "Chargepoint settings"
+            },
+            "reconfigure": {
+                "data": {
+                    "api_url": "API URL",
+                    "api_token": "API token",
+                    "verify_ssl": "Verify SSL certificate"
+                },
+                "data_description": {
+                    "api_url": "Full URL of the simpleAPI, e.g. {example_url}",
+                    "api_token": "Optional. Leave empty if the simpleAPI is not protected with a token.",
+                    "verify_ssl": "Only turn off for HTTPS with a self-signed certificate (e.g. openWB with user management)."
+                },
+                "description": "Change the connection for **{entry_title}**, e.g. after the IP address changed.\nAPI prefix, device type and device ID cannot be changed, because they define the IDs of all entities.",
+                "title": "Change API connection"
+            }
+        }
+    },
+    "options": {
+        "abort": {
+            "no_conf_options_supported": "This device type does not support options."
+        },
+        "error": {
+            "invalid_vehicle_list": "The vehicle list is invalid. Use the format ID=name, separated by commas, and use every ID and every name only once."
+        },
+        "step": {
+            "init": {
+                "data": {
+                    "wallbox_power": "Max. charging power",
+                    "vehicles": "Vehicle list (ID=vehicle name, comma-separated)"
+                },
+                "description": "Enter the max. charging power of your wallbox (required) and the list of vehicles (optional) as a comma-separated list.\nEnter the vehicle list in the following format:\n\n\tvehicle ID=vehicle name,vehicle ID=vehicle name\n\nMake sure that the vehicle names match the values configured in the openWB *exactly*. Only then are the vehicles shown correctly in the vehicle selection list.\nYou can find the vehicle ID on the status tab of the openWB.",
+                "title": "Chargepoint settings"
+            }
+        }
+    },
+    "selector": {
+        "config_selector_devicetype": {
+            "options": {
+                "counter": "Counter",
+                "chargepoint": "Chargepoint",
+                "pv": "PV system",
+                "bat": "Battery",
+                "consumer": "Consumer"
+            }
+        }
+    },
+    "entity": {
+        "lock": {
+            "manual_lock": {
+                "name": "Manual lock",
+                "state": {
+                    "locked": "Locked",
+                    "unlocked": "Unlocked"
+                }
+            }
+        }
+    },
+    "exceptions": {
+        "update_failed": {
+            "message": "Error communicating with the openWB: {error}"
+        },
+        "no_data": {
+            "message": "The openWB response contains no data for {key}."
+        },
+        "command_failed": {
+            "message": "The command {command} could not be sent to the openWB: {error}"
+        },
+        "command_rejected": {
+            "message": "The openWB rejected the command {command}."
+        },
+        "not_available_http": {
+            "message": "This function is not available over the HTTP API."
+        },
+        "not_available_mqtt": {
+            "message": "This function is not available over MQTT."
+        },
+        "mqtt_not_ready": {
+            "message": "The MQTT integration is not ready yet."
+        },
+        "option_not_settable": {
+            "message": "This option cannot be set."
+        }
+    },
+    "issues": {
+        "unsupported_device_type": {
+            "title": "Device type {device_type} is no longer supported",
+            "description": "The entry \"{title}\" uses the device type {device_type}. This device type is no longer supported by the integration. No entities are created for this entry any more.\n\nPlease delete the entry \"{title}\". You can build totals (for example the total power of all chargepoints) with Home Assistant helpers, such as the \"Sensor group\" helper or a template sensor."
+        }
+    }
+}
