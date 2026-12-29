@@ -14,8 +14,10 @@ from .api_client import OpenWB2MqttApiClient
 
 # Import global values.
 from .const import (
+    API_PASSWORD,
     API_TOKEN,
     API_URL,
+    API_USERNAME,
     COMM_METHOD_HTTP,
     COMM_METHOD_MQTT,
     COMMUNICATION_METHOD,
@@ -64,6 +66,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: OpenWBConfigEntry) -> bo
         api_client = OpenWB2MqttApiClient(
             api_url=entry.data[API_URL],
             token=entry.data.get(API_TOKEN),
+            username=entry.data.get(API_USERNAME),
+            password=entry.data.get(API_PASSWORD),
             # Old entries have no verify_ssl: check certificates as before
             session=async_get_clientsession(
                 hass, verify_ssl=entry.data.get(CONF_VERIFY_SSL, True)

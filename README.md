@@ -22,8 +22,8 @@ Version 2.0.0 is a major rework. Please read this before you update.
     *   Battery mode for PV charging ("Speicherbeachtung") and reserved battery power
     *   Charge limitation message and reason, openWB Pro SoC, serial number and software version
 *   **Fixes**, among others: ECO and Target Charging now show and work correctly, Standby is no longer offered (it cannot be set), counter power can be used in the Energy dashboard, empty values no longer cause errors.
-*   **New options:** optional API token and an option to turn off the SSL certificate check (for openWB with user management).
-*   **Reconfigure for API entries:** change the API URL, token or SSL check later, for example after a new IP address, without losing your entities.
+*   **New options:** optional API token or username/password and an option to turn off the SSL certificate check (for openWB with user management).
+*   **Reconfigure for API entries:** change the API URL, credentials or SSL check later, for example after a new IP address, without losing your entities.
 *   **Some entities are no longer provided** on one or both connection methods, because the simpleAPI does not deliver them (see [5.6](#56-entities-that-are-no-longer-provided)). They stay in Home Assistant as "unavailable"; you can delete them.
 
 ---
@@ -77,18 +77,18 @@ The simpleAPI is documented [here](https://wiki.openwb.de/doku.php?id=openwb:vc:
 2.  **API prefix:** a name that identifies your openWB, for example `openWB`. It becomes part of the entity IDs.
     *   **If you switch from MQTT:** enter your previous MQTT root topic here to keep your entity IDs and history.
 3.  **API URL:** replace `openwb.local` with the IP address or host name of your openWB, for example `http://192.168.1.123/openWB/simpleAPI/simpleapi.php`.
-4.  **API token (optional):** only needed if the simpleAPI of your openWB is protected with a token.
+4.  **API authentication (optional):** enter the API token if your simpleAPI is protected with one, or enter the username and password of an authorized openWB user (e.g. openWB 2.4.0 with user management). Username/password requires an `https://` API URL. Leave the token empty when using only username/password.
 5.  **Verify SSL certificate:** leave it on. Only turn it off if you use HTTPS with a self-signed certificate (for example openWB with user management).
 6.  **Device type and Device ID:** choose the device (Chargepoint, Counter, PV Generator, Battery, Consumer) and enter its ID.
 
 The integration checks the connection and the device ID before it creates the entry.
 
 #### Changing the connection later
-If the IP address of your openWB changes, or you want to change the API token or the SSL certificate check, you don't need to delete the entry:
+If the IP address of your openWB changes, or you want to change the API credentials or the SSL certificate check, you don't need to delete the entry:
 
 1.  Go to **Settings > Devices & Services > openWB**.
 2.  Open the menu (⋮) of the entry and choose **Reconfigure**.
-3.  Change the API URL, the API token or "Verify SSL certificate". Leave the token field empty to remove the token.
+3.  Change the API URL, the API credentials or "Verify SSL certificate". Leave the token field empty to remove the token; clear both username and password fields to remove user authentication.
 
 The integration checks the new connection and reloads. The API prefix, device type and device ID cannot be changed here, because they define the entity IDs; for that, create a new entry. MQTT entries have nothing to reconfigure: the connection to the broker is managed by the MQTT integration.
 
@@ -207,8 +207,8 @@ For a video overview of the API setup and the migration, click below (recorded w
 ## 8. Troubleshooting & FAQ
 
 *   **"Cannot connect to the openWB" during setup.**
-    *   Open `http://<IP of your openWB>/openWB/simpleAPI/simpleapi.php?get_chargepoint_all=<ID>` in a browser. If you don't get values, the simpleAPI is not available; update your openWB.
-    *   Check the API URL (only replace the host) and the API token.
+    *   If your openWB has no authentication enabled, open `http://<IP of your openWB>/openWB/simpleAPI/simpleapi.php?get_chargepoint_all=<ID>` in a browser. With user management enabled, use an authenticated HTTPS request instead.
+    *   Check the API URL and the API credentials. With openWB user management, use HTTPS and an authorized username/password.
     *   HTTPS with a self-signed certificate: turn off "Verify SSL certificate".
 *   **The IP address of my openWB changed.** Use **Reconfigure** on the entry (see [4.1](#41-api-http-configuration-recommended)) and enter the new API URL.
 *   **"The openWB does not know a device of this type with this ID."** Check the device ID on the status page of your openWB.
@@ -218,4 +218,4 @@ For a video overview of the API setup and the migration, click below (recorded w
 *   **A command is sometimes ignored.** This can happen in openWB itself (also with plain HTTP requests). Try again.
 *   **My values only update every 15 seconds.** This is expected for the API method.
 *   **Which topic belongs to which entity?** See [`MQTT_Topic_Reference.md`](custom_components/openwb2mqtt/MQTT_Topic_Reference.md).
-*   **Reporting a problem:** please attach the diagnostics of the entry (integration entry > ⋮ > Download diagnostics). The API token is removed automatically.
+*   **Reporting a problem:** please attach the diagnostics of the entry (integration entry > ⋮ > Download diagnostics). The API token, username and password are removed automatically.

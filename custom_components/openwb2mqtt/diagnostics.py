@@ -5,10 +5,10 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
-from .const import API_TOKEN
+from .const import API_PASSWORD, API_TOKEN, API_USERNAME
 from .coordinator import OpenWBConfigEntry
 
-TO_REDACT = {API_TOKEN}
+TO_REDACT = {API_TOKEN, API_USERNAME, API_PASSWORD}
 
 
 async def async_get_config_entry_diagnostics(

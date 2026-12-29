@@ -8,7 +8,9 @@
         },
         "error": {
             "invalid_vehicle_list": "Die Fahrzeugliste ist ungültig. Verwenden Sie das Format ID=Name, getrennt durch Kommas, und verwenden Sie jede ID und jeden Namen nur einmal.",
-            "cannot_connect": "Keine Verbindung zur openWB möglich. Prüfen Sie die API URL und den API Token.",
+            "cannot_connect": "Keine Verbindung zur openWB möglich. Prüfen Sie die API-URL, Zugangsdaten und SSL-Einstellungen.",
+            "credentials_incomplete": "Geben Sie Benutzername und Passwort gemeinsam ein oder lassen Sie beide Felder leer.",
+            "credentials_require_https": "Für die Anmeldung mit Benutzername und Passwort muss die API-URL mit https:// beginnen.",
             "unknown_device_id": "Die openWB kennt kein Gerät dieses Typs mit dieser Geräte-ID. Prüfen Sie die Geräte-ID auf dem Status-Tab Ihrer openWB."
         },
         "step": {
@@ -24,12 +26,16 @@
                     "api_prefix": "API Präfix",
                     "api_url": "API URL",
                     "api_token": "API Token",
+                    "api_username": "API-Benutzername",
+                    "api_password": "API-Passwort",
                     "verify_ssl": "SSL-Zertifikat prüfen",
                     "DEVICETYPE": "Gerätetyp",
                     "DEVICEID": "Geräte-ID in openWB (-> Status-Tab)"
                 },
                 "data_description": {
                     "api_token": "Optional. Nur erforderlich, wenn die simpleAPI Ihrer openWB mit einem Token geschützt ist.",
+                    "api_username": "Optional. Benutzername der openWB-Benutzerverwaltung; erfordert HTTPS und ein Passwort.",
+                    "api_password": "Passwort des openWB-Benutzers. Leer lassen, wenn kein Benutzername verwendet wird.",
                     "verify_ssl": "Nur bei HTTPS mit selbst signiertem Zertifikat ausschalten (z. B. openWB mit Benutzerverwaltung)."
                 },
                 "description": "Geben Sie einen Präfix ein, der die openWB eindeutig identifiziert.\n*Wenn Sie von MQTT zur API-Schnittstelle migrieren, geben Sie hier das MQTT-Wurzeltopic ein und die Integration erzeugt die Sensoren etc. mit den gleichen IDs.*\n\nPassen Sie die IP-Adresse an und wählen Sie den Gerätetyp aus.\nBei den  Gerätetypen Zähler, Ladepunkt, Photovoltaikanlage, Batterie und Verbraucher ist zusätzlich die Geräte-ID erforderlich. Diese finden Sie auf dem Status-Tab Ihrer openWB.",
@@ -56,11 +62,15 @@
                 "data": {
                     "api_url": "API URL",
                     "api_token": "API Token",
+                    "api_username": "API-Benutzername",
+                    "api_password": "API-Passwort",
                     "verify_ssl": "SSL-Zertifikat prüfen"
                 },
                 "data_description": {
                     "api_url": "Vollständige URL der simpleAPI, z. B. {example_url}",
                     "api_token": "Optional. Leer lassen, wenn die simpleAPI nicht mit einem Token geschützt ist.",
+                    "api_username": "Optional. Benutzername der openWB-Benutzerverwaltung; erfordert HTTPS und ein Passwort.",
+                    "api_password": "Passwort des openWB-Benutzers. Leer lassen, wenn kein Benutzername verwendet wird.",
                     "verify_ssl": "Nur bei HTTPS mit selbst signiertem Zertifikat ausschalten (z. B. openWB mit Benutzerverwaltung)."
                 },
                 "description": "Passen Sie die Verbindung für **{entry_title}** an, z. B. nach einem Wechsel der IP-Adresse.\nAPI-Präfix, Gerätetyp und Geräte-ID können nicht geändert werden, da sie die IDs aller Entitäten bestimmen.",
