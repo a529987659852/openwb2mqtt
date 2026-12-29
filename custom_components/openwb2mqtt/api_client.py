@@ -18,10 +18,20 @@ class OpenWB2MqttApiClient:
         api_url: str,
         token: str | None,
         session: aiohttp.ClientSession,
+        *,
+        username: str | None = None,
+        password: str | None = None,
     ) -> None:
         """Initialize the API client."""
+        if bool(username) != bool(password):
+            raise ValueError("Both username and password are required")
+        if username and not api_url.lower().startswith("https://"):
+            raise ValueError("Username/password authentication requires HTTPS")
+
         self._api_url = api_url
         self._token = token
+        self._username = username or ""
+        self._password = password or ""
         self._session = session
 
     async def async_get_data(self, params: dict[str, str]) -> dict[str, Any]:
@@ -41,7 +51,7 @@ class OpenWB2MqttApiClient:
         """Call the API and return the JSON answer."""
         _LOGGER.debug(
             "Calling API: %s %s, params: %s, data: %s",
-            method.upper(),
+            "POST" if self._username else method.upper(),
             self._api_url,
             params,
             data,
@@ -78,6 +88,8 @@ class OpenWB2MqttApiClient:
             raise OpenWB2MqttApiClientCommunicationError(
                 f"{type(exception).__name__}: {exception}",
             ) from exception
+        except OpenWB2MqttApiClientCommunicationError:
+            raise
         except Exception as exception:
             raise OpenWB2MqttApiClientError(
                 "Something really wrong happened!"
@@ -92,6 +104,19 @@ class OpenWB2MqttApiClient:
         data: dict[str, str] | None,
     ) -> dict[str, Any]:
         """Send one request and return the JSON answer."""
+        # openWB merges GET and POST parameters. With username/password,
+        # use POST form data for reads as well as writes so credentials do
+        # not appear in URLs or in the debug log in _api_wrapper.
+        if self._username:
+            method = "post"
+            data = {
+                **(params or {}),
+                **(data or {}),
+                "username": self._username,
+                "password": self._password,
+            }
+            params = None
+
         # aiohttp sets the form Content-Type for dict data itself
         response = await self._session.request(
             method=method,
@@ -99,7 +124,13 @@ class OpenWB2MqttApiClient:
             headers=headers,
             params=params,
             data=data,
+            # Never forward a password to a redirected destination.
+            allow_redirects=not bool(self._username),
         )
+        if self._username and 300 <= response.status < 400:
+            raise OpenWB2MqttApiClientCommunicationError(
+                "Redirect refused for authenticated API request"
+            )
         response.raise_for_status()
         json_response = await response.json()
         _LOGGER.debug("API response: %s", json_response)

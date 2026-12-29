@@ -24,8 +24,10 @@ from .common import get_vehicles
 # Import global values.
 from .const import (
     API_PREFIX,
+    API_PASSWORD,
     API_TOKEN,
     API_URL,
+    API_USERNAME,
     COMM_METHOD_HTTP,
     COMM_METHOD_MQTT,
     COMMUNICATION_METHOD,
@@ -149,9 +151,18 @@ class openwbmqttConfigFlow(ConfigFlow, domain=DOMAIN):
         The check is tolerant: only a failed connection or a device ID that
         is clearly missing in the openWB answer is an error.
         """
+        username = user_input.get(API_USERNAME)
+        password = user_input.get(API_PASSWORD)
+        if bool(username) != bool(password):
+            return "credentials_incomplete"
+        if username and not user_input[API_URL].lower().startswith("https://"):
+            return "credentials_require_https"
+
         api_client = OpenWB2MqttApiClient(
             api_url=user_input[API_URL],
             token=user_input.get(API_TOKEN),
+            username=username,
+            password=password,
             session=async_get_clientsession(
                 self.hass, verify_ssl=user_input.get(CONF_VERIFY_SSL, True)
             ),
@@ -258,7 +269,7 @@ class openwbmqttConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Change the connection of an HTTP entry, e.g. after a new IP address.
 
-        Ported from PR #98. Only API URL, token and SSL check can be changed.
+        Only API URL, credentials and SSL check can be changed.
         Prefix, device type and device ID define the entity IDs, so they stay.
         """
         entry = self._get_reconfigure_entry()
@@ -273,12 +284,13 @@ class openwbmqttConfigFlow(ConfigFlow, domain=DOMAIN):
             new_data = dict(entry.data)
             new_data[API_URL] = user_input[API_URL].strip()
             new_data[CONF_VERIFY_SSL] = user_input.get(CONF_VERIFY_SSL, True)
-            token = user_input.get(API_TOKEN)
-            if token:
-                new_data[API_TOKEN] = token
-            else:
-                # An empty token field removes the token
-                new_data.pop(API_TOKEN, None)
+            for key in (API_TOKEN, API_USERNAME, API_PASSWORD):
+                value = user_input.get(key)
+                if value:
+                    new_data[key] = value
+                else:
+                    # Clearing an optional credential removes it from the entry.
+                    new_data.pop(key, None)
 
             # Same check as in the config flow: connection and device ID
             error = await self._async_check_api(new_data)
@@ -293,6 +305,8 @@ class openwbmqttConfigFlow(ConfigFlow, domain=DOMAIN):
             suggested_values = {
                 API_URL: entry.data.get(API_URL, ""),
                 API_TOKEN: entry.data.get(API_TOKEN, ""),
+                API_USERNAME: entry.data.get(API_USERNAME, ""),
+                API_PASSWORD: entry.data.get(API_PASSWORD, ""),
                 CONF_VERIFY_SSL: entry.data.get(CONF_VERIFY_SSL, True),
             }
         return self.async_show_form(

@@ -63,6 +63,8 @@ COMM_METHOD_MQTT = "MQTT"
 COMM_METHOD_HTTP = "HTTP API"
 API_URL = "api_url"
 API_TOKEN = "api_token"
+API_USERNAME = "api_username"
+API_PASSWORD = "api_password"
 CONF_WALLBOX_POWER = "wallbox_power"
 MQTT_ROOT_TOPIC = "mqttroot"
 MQTT_ROOT_TOPIC_DEFAULT = "openWB"
@@ -180,6 +182,10 @@ DATA_SCHEMA_API = vol.Schema(
         vol.Optional(API_TOKEN): TextSelector(
             TextSelectorConfig(type=TextSelectorType.PASSWORD)
         ),
+        vol.Optional(API_USERNAME): cv.string,
+        vol.Optional(API_PASSWORD): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        ),
         # Off only for a self-signed HTTPS certificate (openWB user management, #92)
         vol.Optional(CONF_VERIFY_SSL, default=True): cv.boolean,
         vol.Required(DEVICETYPE, default="chargepoint"): DEVICE_TYPE_SELECTOR,
@@ -207,6 +213,10 @@ DATA_SCHEMA_RECONFIGURE_API = vol.Schema(
     {
         vol.Required(API_URL): cv.string,
         vol.Optional(API_TOKEN): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        ),
+        vol.Optional(API_USERNAME): cv.string,
+        vol.Optional(API_PASSWORD): TextSelector(
             TextSelectorConfig(type=TextSelectorType.PASSWORD)
         ),
         vol.Optional(CONF_VERIFY_SSL, default=True): cv.boolean,
